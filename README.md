@@ -1,29 +1,41 @@
-# AdPack — Marketplace Sponsored Slot Allocator
+AdPack — Marketplace Sponsored Slot Allocator
 
-An end-to-end full-stack web application built with **Java, Spring Boot, and HTML/CSS/JavaScript** that solves the **0/1 Knapsack** budget allocation problem for marketplace sponsored-listing slots and compares it against a **Greedy (value-per-cost ratio)** baseline.
+An end-to-end full-stack web application developed using Java, Spring Boot, and HTML/CSS/JavaScript to optimize the allocation of marketplace sponsored-listing slots using the 0/1 Knapsack algorithm and compare its performance with a Greedy (value-per-cost ratio) approach.
 
-## Problem & Domain Framing
-Given a fixed sponsored ad budget (`W`) and `n` candidate listing slots—each with a **slot cost** (bid/budget cost) and **expected revenue**—the allocator selects a subset of slots (`0/1` choice per slot) that maximizes total expected revenue without exceeding the budget.
+Problem & Domain Framing
 
-- **Greedy Baseline:** Sorts slots in descending order of `revenue / cost` and greedily picks slots that fit within the remaining budget. Fast, but can miss optimal combinations or leave budget stranded.
-- **0/1 Knapsack Dynamic Programming:** Evaluates state transitions across slots and budget capacities to guarantee the maximum-revenue combination, while reconstructing the exact selected slots.
+Given a fixed sponsored advertising budget ("W") and "n" candidate listing slots, each having a slot cost and expected revenue, the allocator selects the best combination of slots to maximize expected revenue without exceeding the available budget.
 
-## Architecture & Tech Stack
-- **Backend:** Java, Spring Boot (`AdpackBackendApplication`, `AllocationController`, `AllocationService`, `KnapsackSolver`, `GreedySolver`)
-- **Frontend:** Static web UI (`src/main/resources/static/index.html`) with sample presets, side-by-side comparison cards, and benchmark reporting
-- **API Endpoints:**
-  - `POST /api/allocate` — Runs a single selected strategy (`KNAPSACK` or `GREEDY`) for a given slot list and budget
-  - `POST /api/compare` — Runs both `KNAPSACK` and `GREEDY` on the same input and returns revenue gap, cost difference, and runtime difference
-  - `GET /api/benchmark` — Executes scaling test cases (`10`, `20`, and `30` slots across growing budgets) and reports revenues, revenue gaps, and execution times
+- Greedy Baseline: Sorts slots in descending order of their revenue-to-cost ratio and selects slots that fit within the remaining budget. It is efficient but may not always produce the optimal result.
+- 0/1 Knapsack Dynamic Programming: Uses dynamic programming to evaluate different slot combinations and identify the maximum possible revenue while respecting the budget constraint.
 
-## Complexity Summary
-| Approach | Time Complexity | Space Complexity | Notes |
-| :--- | :--- | :--- | :--- |
-| **Greedy (Ratio)** | `O(n log n)` | `O(n)` | Dominated by sorting slots by value-per-cost ratio |
-| **0/1 Knapsack DP** | `O(n · W)` | `O(n · W)` (or `O(W)` without reconstruction) | Pseudo-polynomial in budget `W`; guarantees optimal selection |
+Architecture & Tech Stack
 
-## Running Locally
-1. Open the project in **IntelliJ IDEA** (or build with Maven/Gradle from the project root).
-2. Run **`AdpackBackendApplication`**.
-3. Open **`http://localhost:8080/index.html`** in your browser.
-4. Load one of the sample presets (such as the Greedy-trap example with budget `10` and slots `A(6, 10)`, `B(5, 6)`, `C(5, 6)`), click **Compare Knapsack vs. Greedy**, or run the **10 / 20 / 30 Slot Benchmark**.
+- Backend: Java and Spring Boot ("AdpackBackendApplication", "AllocationController", "AllocationService", "KnapsackSolver", "GreedySolver").
+- Frontend: HTML, CSS, and JavaScript-based web interface ("src/main/resources/static/index.html") with sample inputs, algorithm comparison, and benchmark results.
+- API Endpoints:
+  - "POST /api/allocate" — Executes the selected allocation strategy ("KNAPSACK" or "GREEDY").
+  - "POST /api/compare" — Compares both algorithms using revenue, cost, and execution-time differences.
+  - "GET /api/benchmark" — Tests algorithm performance with different input sizes (10, 20, and 30 slots).
+
+Complexity Summary
+
+Approach| Time Complexity| Space Complexity| Notes
+Greedy (Ratio)| "O(n log n)"| "O(n)"| Sorting based on revenue-to-cost ratio.
+0/1 Knapsack DP| "O(n · W)"| "O(n · W)"| Guarantees optimal selection with reconstruction.
+
+Running Locally
+
+1. Open the project in IntelliJ IDEA or use Maven/Gradle from the project directory.
+2. Run "AdpackBackendApplication".
+3. Open "http://localhost:8080/index.html" in your browser.
+4. Load a sample preset and try the Compare Knapsack vs. Greedy feature.
+5. Run the benchmark using the 10, 20, or 30-slot test cases to compare algorithm performance.
+
+Project Highlights
+
+- Budget-constrained sponsored slot allocation.
+- Comparison of Greedy and Dynamic Programming approaches.
+- Revenue optimization and budget utilization.
+- Algorithm performance benchmarking.
+- Interactive web-based interface.
