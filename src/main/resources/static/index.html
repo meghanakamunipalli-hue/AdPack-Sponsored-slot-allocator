@@ -1,803 +1,365 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AdPack — Marketplace Sponsored Slot Allocator</title>
-    <style>
-        :root {
-            --bg: #f4f6fb;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --success-bg: #dcfce7;
-            --success-text: #166534;
-            --info-bg: #dbeafe;
-            --info-text: #1e40af;
-            --error-bg: #fee2e2;
-            --error-text: #991b1b;
-            --danger: #ef4444;
-        }
-
-        * { box-sizing: border-box; }
-        body {
-            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-            max-width: 1080px;
-            margin: 32px auto;
-            padding: 0 18px;
-            background: var(--bg);
-            color: var(--text);
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-        .header h1 { margin: 0; font-size: 1.75rem; }
-        .header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        }
-        .card h2 { margin: 0 0 14px; font-size: 1.15rem; }
-
-        .controls {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        .presets {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-        .presets span {
-            font-size: 0.85rem;
-            color: var(--muted);
-            font-weight: 600;
-        }
-
-        input, button {
-            padding: 9px 12px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            font-size: 0.92rem;
-        }
-        input:focus {
-            outline: 2px solid rgba(37, 99, 235, 0.25);
-            border-color: var(--primary);
-        }
-
-        button {
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.15s ease;
-        }
-        button:hover { background: var(--primary-hover); }
-        button.secondary {
-            background: var(--danger);
-            padding: 6px 10px;
-            font-size: 0.82rem;
-        }
-        button.ghost {
-            background: #f1f5f9;
-            color: var(--text);
-            border: 1px solid var(--border);
-            padding: 7px 11px;
-            font-size: 0.84rem;
-        }
-        button.ghost:hover { background: #e2e8f0; }
-
-        .alert {
-            display: none;
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-top: 12px;
-            font-size: 0.88rem;
-            font-weight: 500;
-        }
-        .alert.error {
-            display: block;
-            background: var(--error-bg);
-            color: var(--error-text);
-            border: 1px solid #fca5a5;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 12px;
-        }
-        th, td {
-            padding: 9px 10px;
-            border-bottom: 1px solid var(--border);
-            text-align: left;
-            font-size: 0.92rem;
-        }
-        th {
-            color: var(--muted);
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .banner {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--primary);
-            border-radius: 10px;
-            padding: 14px 16px;
-            margin-bottom: 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .banner-title { font-weight: 700; font-size: 1rem; margin-bottom: 3px; }
-        .banner-sub { color: var(--muted); font-size: 0.88rem; }
-
-        .compare-metrics {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-            margin-bottom: 18px;
-        }
-        .metric-box {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 14px;
-        }
-        .metric-box .label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-        .metric-box .val { font-size: 1.3rem; font-weight: 700; }
-
-        .bar-section {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin-bottom: 18px;
-        }
-        .bar-section h3 {
-            margin: 0 0 12px;
-            font-size: 0.98rem;
-        }
-        .bar-row {
-            margin-bottom: 10px;
-        }
-        .bar-row:last-child { margin-bottom: 0; }
-        .bar-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-            margin-bottom: 4px;
-            font-weight: 600;
-        }
-        .bar-track {
-            width: 100%;
-            height: 10px;
-            background: #e2e8f0;
-            border-radius: 999px;
-            overflow: hidden;
-        }
-        .bar-fill-dp {
-            height: 100%;
-            background: #16a34a;
-            border-radius: 999px;
-            transition: width 0.25s ease;
-        }
-        .bar-fill-greedy {
-            height: 100%;
-            background: #2563eb;
-            border-radius: 999px;
-            transition: width 0.25s ease;
-        }
-
-        .bench-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-        .bench-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-        .bench-card {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 14px;
-        }
-        .bench-card-title {
-            font-weight: 700;
-            font-size: 0.92rem;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-        }
-        .bench-bar-line {
-            margin-bottom: 7px;
-            font-size: 0.8rem;
-        }
-        .bench-bar-line:last-child { margin-bottom: 0; }
-
-        .two-col {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 16px;
-        }
-        .algo-panel {
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 16px;
-            background: #fcfdff;
-        }
-        .algo-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-        .algo-head h3 { margin: 0; font-size: 1.05rem; }
-
-        .mini-stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-        .mini-stat {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px;
-        }
-        .mini-stat .k { font-size: 0.75rem; color: var(--muted); }
-        .mini-stat .v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
-
-        .badge-green {
-            display: inline-block;
-            background: var(--success-bg);
-            color: var(--success-text);
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 600;
-        }L
-        .badge-blue {
-            display: inline-block;
-            background: var(--info-bg);
-            color: var(--info-text);
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 600;
-        }
-
-        .result-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .complexity-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 8px;
-        }
-        .complexity-table th, .complexity-table td {
-            padding: 10px 12px;
-            border-bottom: 1px solid var(--border);
-            text-align: left;
-            font-size: 0.9rem;
-        }
-        .note-list {
-            margin: 14px 0 0;
-            padding-left: 20px;
-            color: var(--muted);
-            font-size: 0.9rem;
-            line-height: 1.55;
-        }
-        .empty { color: var(--muted); padding: 10px 0; }
-        pre {
-            display: none;
-            background: #0f172a;
-            color: #e2e8f0;
-            padding: 14px;
-            border-radius: 10px;
-            overflow-x: auto;
-            font-size: 0.85rem;
-            margin-top: 14px;
-        }
-        pre.visible { display: block; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdPack — Marketplace Sponsored Slot Allocator</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--primary:#2563eb;--danger:#dc2626;--green:#15803d}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Arial,sans-serif;max-width:1080px;margin:28px auto;padding:0 16px;background:var(--bg);color:var(--text)}
+.header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+h1{font-size:1.7rem;margin:0}h2{font-size:1.15rem;margin:0 0 14px}h3{font-size:1rem;margin:0 0 10px}
+.header p,.muted,.note{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 2px 8px #0f172a08}
+.controls,.presets{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input,select,button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #cbd5e1}
+button{background:var(--primary);color:white;border:0;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(.92)}
+button.ghost{background:#f1f5f9;color:var(--text);border:1px solid var(--border)}
+button.remove{background:var(--danger);padding:6px 10px;font-size:.82rem}
+.alert{display:none;padding:10px 13px;border-radius:8px;margin:10px 0;font-size:.9rem}
+.alert.show{display:block}.alert.error{background:#fee2e2;color:#991b1b}.alert.success{background:#dcfce7;color:#166534}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;font-size:.9rem}
+th{font-size:.78rem;text-transform:uppercase;color:var(--muted)}
+.banner{padding:14px;background:#f8fafc;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:10px;margin-bottom:14px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.metric,.panel,.stability-metric{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px}
+.metric small,.stability-metric small{display:block;color:var(--muted)}
+.metric strong,.stability-metric strong{font-size:1.25rem;display:block;margin-top:5px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.panel{background:#fff}.panel h3{display:flex;justify-content:space-between}
+.stability-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.track{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:10px 0}
+.fill{height:100%;background:var(--green);width:0;transition:width .3s}
+pre{display:none;white-space:pre-wrap;overflow:auto;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:9px}
+pre.visible{display:block}.note{font-size:.88rem;line-height:1.5}
+@media(max-width:600px){body{margin:16px auto}.card{padding:14px}.controls>*{max-width:100%}table{display:block;overflow-x:auto;white-space:nowrap}}
+</style>
 </head>
 <body>
-<div class="header">
-    <h1>AdPack — Marketplace Sponsored Slot Allocator</h1>
-    <p>0/1 Knapsack DP vs. Greedy Value-per-Cost for sponsored listing slots</p>
-</div>
+<header class="header">
+  <h1>AdPack — Marketplace Sponsored Slot Allocator</h1>
+  <p>0/1 Knapsack DP vs Greedy Value-per-Cost</p>
+</header>
 
-<div class="card">
-    <h2>1. Sponsored Listing Slots</h2>
-    <div class="presets">
-        <span>Load Sheet Preset:</span>
-        <button type="button" class="ghost" onclick="loadPreset('ex1')">Example 1 (Budget 5: P, Q, R)</button>
-        <button type="button" class="ghost" onclick="loadPreset('ex2')">Example 2 — Greedy Trap (Budget 10: A, B, C)</button>
-        <button type="button" class="ghost" onclick="loadPreset('exercise')">Exercise (Budget 8: M, N, O)</button>
-    </div>
+<section class="card">
+  <h2>1. Sponsored Listing Slots</h2>
+  <div class="presets">
+    <strong>Load Preset:</strong>
+    <button type="button" class="ghost" id="preset1">Example 1 (Budget 5)</button>
+    <button type="button" class="ghost" id="preset2">Greedy Trap (Budget 10)</button>
+    <button type="button" class="ghost" id="preset3">Exercise (Budget 8)</button>
+  </div>
+  <div class="controls">
+    <input id="campId" type="text" placeholder="Slot ID (e.g. SLOT-D)">
+    <input id="campCost" type="number" min="1" placeholder="Slot Cost">
+    <input id="campRev" type="number" min="0" placeholder="Expected Revenue">
+    <button type="button" id="addBtn">Add Slot</button>
+  </div>
+  <div id="formAlert" class="alert"></div>
+  <table>
+    <thead><tr><th>Slot ID</th><th>Slot Cost</th><th>Expected Revenue</th><th>Value / Cost</th><th>Action</th></tr></thead>
+    <tbody id="campaignBody"></tbody>
+  </table>
+</section>
 
-    <div class="controls">
-        <input id="campId" type="text" placeholder="Slot ID (e.g. SLOT-D)" />
-        <input id="campCost" type="number" placeholder="Slot Cost" min="1" />
-        <input id="campRev" type="number" placeholder="Expected Revenue" min="0" />
-        <button type="button" onclick="addCampaign()">Add Slot</button>
-    </div>
-    <div id="formAlert" class="alert"></div>
+<section class="card">
+  <h2>2. Allocate Sponsored Budget &amp; Compare</h2>
+  <div class="controls">
+    <label>Sponsored Budget: <input id="budgetInput" type="number" min="0" value="10" style="width:110px"></label>
+    <button type="button" id="compareBtn">Compare Knapsack vs Greedy</button>
+    <button type="button" class="ghost" id="benchmarkBtn">Run 10 / 20 / 30 Slot Benchmark</button>
+  </div>
+  <div id="runAlert" class="alert"></div>
+</section>
 
-    <table>
-        <thead>
-        <tr>
-            <th>Slot ID</th>
-            <th>Slot Cost</th>
-            <th>Expected Revenue</th>
-            <th>Value / Cost</th>
-            <th>Action</th>
-        </tr>
-        </thead>
-        <tbody id="campaignBody"></tbody>
-    </table>
-</div>
+<section class="card">
+  <h2>3. Allocation Results &amp; Comparison</h2>
+  <button type="button" class="ghost" id="jsonBtn">Toggle Raw JSON</button>
+  <div id="comparisonOutput"><p class="muted">Load a preset or add slots, enter a budget, then compare.</p></div>
+  <div id="benchmarkOutput"></div>
+  <pre id="jsonBox"></pre>
+</section>
 
-<div class="card">
-    <h2>2. Allocate Sponsored Budget &amp; Compare</h2>
-    <div class="controls">
-        <label>Sponsored Budget: <input id="budgetInput" type="number" value="10" min="0" style="width: 120px;" /></label>
-        <button type="button" onclick="runComparison()">Compare Knapsack vs. Greedy</button>
-        <button type="button" class="ghost" onclick="runBenchmark()">Run 10 / 20 / 30 Slot Benchmark</button>
-    </div>
-    <div id="runAlert" class="alert"></div>
-</div>
+<section class="card">
+  <h2>4. Allocation Stability Checker</h2>
+  <p class="note">Checks whether the selected slots change when the available budget increases or decreases. It reuses the existing comparison API and requires no backend changes.</p>
+  <div class="controls">
+    <label>Budget Variation:
+      <select id="stabilityVariation">
+        <option value="5">±5%</option><option value="10" selected>±10%</option>
+        <option value="20">±20%</option><option value="30">±30%</option>
+      </select>
+    </label>
+    <button type="button" id="stabilityBtn">Check Allocation Stability</button>
+  </div>
+  <div id="stabilityAlert" class="alert"></div>
+  <div id="stabilityOutput"><p class="muted">Run the stability checker to compare lower, original and higher budget allocations.</p></div>
+</section>
 
-<div class="card">
-    <div class="result-top">
-        <h2 style="margin: 0;">3. Allocation Results &amp; Comparison</h2>
-        <button type="button" class="ghost" onclick="toggleJson()">Toggle Raw JSON</button>
-    </div>
-
-    <div id="comparisonOutput">
-        <p class="empty">Select a preset or enter sponsored slots and a budget, then click "Compare Knapsack vs. Greedy".</p>
-    </div>
-
-    <div id="benchmarkOutput"></div>
-
-    <pre id="jsonBox"></pre>
-</div>
-
-<div class="card">
-    <h2>4. Complexity &amp; Design Trade-offs</h2>
-    <table class="complexity-table">
-        <thead>
-        <tr>
-            <th>Approach</th>
-            <th>Time Complexity</th>
-            <th>Space Complexity</th>
-            <th>Optimality &amp; Behavior</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td><strong>Greedy (Value / Cost)</strong></td>
-            <td><code>O(n log n)</code> (sort by ratio)</td>
-            <td><code>O(n)</code></td>
-            <td>Fast heuristic; can leave budget unused or miss higher-value combinations.</td>
-        </tr>
-        <tr>
-            <td><strong>0/1 Knapsack DP</strong></td>
-            <td><code>O(n · W)</code> (pseudo-polynomial)</td>
-            <td><code>O(n · W)</code> full table (or <code>O(W)</code> 1D without path reconstruction)</td>
-            <td>Guaranteed optimal subset with full backtracking of selected sponsored slots.</td>
-        </tr>
-        </tbody>
-    </table>
-
-    <ul class="note-list">
-        <li><strong>Why Greedy falls short:</strong> High value-per-cost slots can consume budget capacity early and block two medium-ratio slots that together generate higher total revenue.</li>
-        <li><strong>Budget scaling (<code>W</code>):</strong> Because 0/1 Knapsack DP scales with both item count (<code>n</code>) and integer budget (<code>W</code>), very large budgets increase DP table size and runtime compared to ratio sorting.</li>
-        <li><strong>1D space trade-off:</strong> A rolling 1D DP array reduces space from <code>O(n · W)</code> to <code>O(W)</code>, but reconstructing exact selected slots requires either keeping a choice matrix/bitset or running a secondary recovery pass.</li>
-    </ul>
-</div>
+<section class="card">
+  <h2>5. Complexity &amp; Design Trade-offs</h2>
+  <table>
+    <thead><tr><th>Approach</th><th>Time Complexity</th><th>Space Complexity</th><th>Behavior</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Greedy</strong></td><td>O(n log n)</td><td>O(n)</td><td>Fast heuristic; may miss the best combination.</td></tr>
+      <tr><td><strong>0/1 Knapsack DP</strong></td><td>O(n × W)</td><td>O(n × W) full table</td><td>Finds the optimal subset for integer budget W.</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Greedy selects by value-to-cost ratio. Knapsack DP evaluates combinations to find the maximum total revenue within the budget.</p>
+</section>
 
 <script>
-    let campaigns = [
-        { id: "A", cost: 6, revenue: 10 },
-        { id: "B", cost: 5, revenue: 6 },
-        { id: "C", cost: 5, revenue: 6 }
-    ];
-    let latestBenchmarkRows = [];
+"use strict";
 
-    function showAlert(elementId, message) {
-        const el = document.getElementById(elementId);
-        if (!message) {
-            el.className = "alert";
-            el.textContent = "";
-            return;
-        }
-        el.className = "alert error";
-        el.textContent = message;
+let campaigns = [
+  {id:"A", cost:6, revenue:10},
+  {id:"B", cost:5, revenue:6},
+  {id:"C", cost:5, revenue:6}
+];
+let latestBenchmarkRows = [];
+let latestResponse = null;
+
+const byId = id => document.getElementById(id);
+
+function showAlert(id, message, success=false) {
+  const el = byId(id);
+  el.textContent = message || "";
+  el.className = message ? "alert show " + (success ? "success" : "error") : "alert";
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function renderCampaigns() {
+  const body = byId("campaignBody");
+  body.innerHTML = "";
+  if (!campaigns.length) {
+    body.innerHTML = '<tr><td colspan="5" class="muted">No slots added. Add a slot or load a preset.</td></tr>';
+    return;
+  }
+  campaigns.forEach((c, index) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `<td><strong>${escapeHtml(c.id)}</strong></td>
+      <td>${c.cost}</td><td>${c.revenue}</td><td>${(c.revenue/c.cost).toFixed(2)}x</td>
+      <td><button type="button" class="remove" data-remove="${index}">Remove</button></td>`;
+    body.appendChild(row);
+  });
+}
+function loadPreset(key) {
+  if (key === "ex1") {
+    campaigns = [{id:"P",cost:2,revenue:3},{id:"Q",cost:3,revenue:4},{id:"R",cost:4,revenue:5}];
+    byId("budgetInput").value = 5;
+  } else if (key === "exercise") {
+    campaigns = [{id:"M",cost:3,revenue:5},{id:"N",cost:4,revenue:6},{id:"O",cost:5,revenue:8}];
+    byId("budgetInput").value = 8;
+  } else {
+    campaigns = [{id:"A",cost:6,revenue:10},{id:"B",cost:5,revenue:6},{id:"C",cost:5,revenue:6}];
+    byId("budgetInput").value = 10;
+  }
+  showAlert("formAlert","");
+  showAlert("runAlert","");
+  showAlert("stabilityAlert","");
+  byId("stabilityOutput").innerHTML = '<p class="muted">Preset loaded. Click Check Allocation Stability.</p>';
+  renderCampaigns();
+  runComparison();
+}
+function addCampaign() {
+  const id = byId("campId").value.trim();
+  const costText = byId("campCost").value;
+  const revText = byId("campRev").value;
+  const cost = Number(costText), revenue = Number(revText);
+  if (!id || costText === "" || revText === "" || !Number.isFinite(cost) || cost <= 0 || !Number.isFinite(revenue) || revenue < 0) {
+    showAlert("formAlert","Enter a Slot ID, a cost greater than 0, and revenue of 0 or more.");
+    return;
+  }
+  if (campaigns.some(c => c.id.toLowerCase() === id.toLowerCase())) {
+    showAlert("formAlert","That Slot ID already exists. Enter a unique ID.");
+    return;
+  }
+  campaigns.push({id,cost,revenue});
+  byId("campId").value = "";
+  byId("campCost").value = "";
+  byId("campRev").value = "";
+  showAlert("formAlert","Slot added successfully.",true);
+  renderCampaigns();
+}
+function removeCampaign(index) {
+  campaigns.splice(index,1);
+  renderCampaigns();
+}
+function getBudget() {
+  const raw = byId("budgetInput").value;
+  const budget = Number(raw);
+  if (raw === "" || !Number.isInteger(budget) || budget < 0) throw new Error("Enter a valid whole-number budget (0 or more).");
+  return budget;
+}
+async function postComparison(budget) {
+  const response = await fetch("/api/compare", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({campaigns:campaigns,budget:budget,strategy:"BOTH"})
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error("Compare API error (" + response.status + "). " + (detail || "Check that the backend is running."));
+  }
+  return response.json();
+}
+function renderAlgoPanel(title, result, budget) {
+  if (!result) return `<div class="panel"><h3>${title}</h3><p class="muted">No result returned.</p></div>`;
+  const selected = Array.isArray(result.selectedCampaigns) ? result.selectedCampaigns : [];
+  const rows = selected.length ? selected.map(c =>
+    `<tr><td>${escapeHtml(c.id)}</td><td>${Number(c.cost)||0}</td><td>${Number(c.revenue)||0}</td></tr>`
+  ).join("") : '<tr><td colspan="3" class="muted">No slots selected.</td></tr>';
+  const runtime = (Number(result.executionTime)||0)/1000000;
+  return `<div class="panel"><h3>${title}</h3>
+    <div class="metrics">
+      <div class="metric"><small>Expected Revenue</small><strong>${Number(result.totalRevenue)||0}</strong></div>
+      <div class="metric"><small>Cost / Budget</small><strong>${Number(result.totalCost)||0} / ${budget}</strong></div>
+      <div class="metric"><small>Runtime</small><strong>${runtime.toFixed(3)} ms</strong></div>
+    </div>
+    <table><thead><tr><th>Selected Slot</th><th>Cost</th><th>Revenue</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+function renderComparison(data,budget) {
+  const k=data.knapsack, g=data.greedy;
+  if (!k || !g) throw new Error("The compare API response must contain both 'knapsack' and 'greedy' results.");
+  const gap = Number(data.revenueGap ?? (Number(k.totalRevenue)-Number(g.totalRevenue)));
+  const kIds=(k.selectedCampaigns||[]).map(c=>c.id).join(", ")||"None";
+  const gIds=(g.selectedCampaigns||[]).map(c=>c.id).join(", ")||"None";
+  const headline = gap>0 ? `Knapsack DP earns ${gap} more revenue than Greedy.`
+    : gap<0 ? `Greedy earns ${Math.abs(gap)} more revenue than Knapsack DP.`
+    : "Both approaches achieved the same total revenue.";
+  byId("comparisonOutput").innerHTML = `
+    <div class="banner"><strong>${headline}</strong><br>
+    <span class="muted">Knapsack selected: ${escapeHtml(kIds)} | Greedy selected: ${escapeHtml(gIds)}</span></div>
+    <div class="metrics">
+      <div class="metric"><small>Revenue Gap (DP − Greedy)</small><strong>${gap>=0?"+":""}${gap}</strong></div>
+      <div class="metric"><small>Knapsack Revenue</small><strong>${Number(k.totalRevenue)||0}</strong></div>
+      <div class="metric"><small>Greedy Revenue</small><strong>${Number(g.totalRevenue)||0}</strong></div>
+    </div>
+    <div class="panels">${renderAlgoPanel("0/1 Knapsack DP",k,budget)}${renderAlgoPanel("Greedy",g,budget)}</div>`;
+  byId("jsonBox").textContent=JSON.stringify(data,null,2);
+}
+async function runComparison() {
+  showAlert("runAlert","");
+  try {
+    const budget=getBudget();
+    if (!campaigns.length) throw new Error("Add at least one slot before comparing.");
+    byId("compareBtn").disabled=true;
+    byId("compareBtn").textContent="Comparing...";
+    const data=await postComparison(budget);
+    latestResponse=data;
+    renderComparison(data,budget);
+    showAlert("runAlert","Comparison completed successfully.",true);
+  } catch (error) {
+    showAlert("runAlert",error.message || "Unable to compare. Check the backend server.");
+  } finally {
+    byId("compareBtn").disabled=false;
+    byId("compareBtn").textContent="Compare Knapsack vs Greedy";
+  }
+}
+async function runBenchmark() {
+  showAlert("runAlert","");
+  byId("benchmarkOutput").innerHTML="";
+  try {
+    byId("benchmarkBtn").disabled=true;
+    byId("benchmarkBtn").textContent="Running...";
+    const response=await fetch("/api/benchmark");
+    if (!response.ok) throw new Error("Benchmark API error ("+response.status+").");
+    const data=await response.json();
+    const rows=Array.isArray(data)?data:(data.results||data.benchmarks||[]);
+    latestBenchmarkRows=rows;
+    if (!rows.length) {
+      byId("benchmarkOutput").innerHTML='<p class="muted">The benchmark endpoint returned no rows. Check its response format.</p><pre class="visible">'+escapeHtml(JSON.stringify(data,null,2))+'</pre>';
+      return;
     }
+    byId("benchmarkOutput").innerHTML='<h3>Benchmark Results</h3><table><thead><tr><th>Slots</th><th>Budget</th><th>DP Revenue</th><th>Greedy Revenue</th><th>Revenue Gap</th><th>DP Time (ms)</th><th>Greedy Time (ms)</th></tr></thead><tbody>'+
+      rows.map(r=>`<tr><td>${r.slots??r.campaignCount??"-"}</td><td>${r.budget??"-"}</td><td>${r.dpRevenue??"-"}</td><td>${r.greedyRevenue??"-"}</td><td>${r.revenueGap??"-"}</td><td>${(Number(r.dpTimeNs??0)/1e6).toFixed(3)}</td><td>${(Number(r.greedyTimeNs??0)/1e6).toFixed(3)}</td></tr>`).join("")+
+      '</tbody></table><button type="button" class="ghost" id="csvBtn">Download Benchmark CSV</button>';
+    byId("csvBtn").addEventListener("click",downloadBenchmarkCsv);
+    showAlert("runAlert","Benchmark completed successfully.",true);
+  } catch(error) {
+    showAlert("runAlert",error.message || "Unable to run benchmark.");
+  } finally {
+    byId("benchmarkBtn").disabled=false;
+    byId("benchmarkBtn").textContent="Run 10 / 20 / 30 Slot Benchmark";
+  }
+}
+function downloadBenchmarkCsv() {
+  if (!latestBenchmarkRows.length) return;
+  const headers=["slots","budget","dpRevenue","greedyRevenue","revenueGap","dpTimeMs","greedyTimeMs"];
+  const lines=[headers.join(",")];
+  latestBenchmarkRows.forEach(r=>lines.push([
+    r.slots??r.campaignCount??"",r.budget??"",r.dpRevenue??"",r.greedyRevenue??"",r.revenueGap??"",
+    (Number(r.dpTimeNs??0)/1e6).toFixed(4),(Number(r.greedyTimeNs??0)/1e6).toFixed(4)
+  ].join(",")));
+  const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download="adpack-benchmark.csv";link.click();
+  URL.revokeObjectURL(url);
+}
+function selectedIds(result) {
+  return (result.selectedCampaigns||[]).map(c=>String(c.id)).sort();
+}
+async function runStabilityCheck() {
+  showAlert("stabilityAlert","");
+  try {
+    const base=getBudget();
+    if (!campaigns.length) throw new Error("Add at least one slot first.");
+    const variation=Number(byId("stabilityVariation").value)/100;
+    const low=Math.max(0,Math.floor(base*(1-variation)));
+    const high=Math.ceil(base*(1+variation));
+    byId("stabilityBtn").disabled=true;
+    byId("stabilityBtn").textContent="Checking...";
+    const budgets=[...new Set([low,base,high])];
+    const results=await Promise.all(budgets.map(b=>postComparison(b)));
+    const mapped={};
+    budgets.forEach((b,i)=>mapped[b]=results[i]);
+    const original=mapped[base].knapsack;
+    const baseIds=selectedIds(original);
+    const lowIds=selectedIds(mapped[low].knapsack);
+    const highIds=selectedIds(mapped[high].knapsack);
+    const sameLow=JSON.stringify(baseIds)===JSON.stringify(lowIds);
+    const sameHigh=JSON.stringify(baseIds)===JSON.stringify(highIds);
+    const stable=sameLow&&sameHigh;
+    const status=stable?"Stable allocation":(sameLow||sameHigh?"Partially stable allocation":"Sensitive to budget changes");
+    const all=budgets.map(b=>{
+      const r=mapped[b].knapsack;
+      return `<div class="stability-metric"><small>Budget ${b}</small><strong>${Number(r.totalRevenue)||0} revenue</strong><div>Selected: ${escapeHtml((r.selectedCampaigns||[]).map(c=>c.id).join(", ")||"None")}</div></div>`;
+    }).join("");
+    byId("stabilityOutput").innerHTML=`<div class="banner"><strong>${status}</strong><br><span class="muted">The checker compares the Knapsack DP selections at lower, current and higher budgets.</span></div>
+      <div class="stability-grid">${all}</div>
+      <div class="track"><div class="fill" style="width:${stable ? 100 : (sameLow || sameHigh ? 50 : 0)}%"></div></div>
+      <p class="note">Lower budget: ${low}. Current budget: ${base}. Higher budget: ${high}. ${stable?"The selected slots remain unchanged across all three budgets.": "At least one budget change altered the selected slots."}</p>`;
+    byId("jsonBox").textContent=JSON.stringify(mapped,null,2);
+    showAlert("stabilityAlert","Stability check completed.",true);
+  } catch(error) {
+    showAlert("stabilityAlert",error.message || "Unable to check allocation stability.");
+  } finally {
+    byId("stabilityBtn").disabled=false;
+    byId("stabilityBtn").textContent="Check Allocation Stability";
+  }
+}
 
-    function loadPreset(key) {
-        showAlert("formAlert", "");
-        showAlert("runAlert", "");
-        if (key === "ex1") {
-            campaigns = [
-                { id: "P", cost: 2, revenue: 3 },
-                { id: "Q", cost: 3, revenue: 4 },
-                { id: "R", cost: 4, revenue: 5 }
-            ];
-            document.getElementById("budgetInput").value = 5;
-        } else if (key === "exercise") {
-            campaigns = [
-                { id: "M", cost: 3, revenue: 5 },
-                { id: "N", cost: 4, revenue: 6 },
-                { id: "O", cost: 5, revenue: 8 }
-            ];
-            document.getElementById("budgetInput").value = 8;
-        } else {
-            campaigns = [
-                { id: "A", cost: 6, revenue: 10 },
-                { id: "B", cost: 5, revenue: 6 },
-                { id: "C", cost: 5, revenue: 6 }
-            ];
-            document.getElementById("budgetInput").value = 10;
-        }
-        renderCampaigns();
-        runComparison();
-    }
+// All buttons are connected here after the page elements exist.
+byId("addBtn").addEventListener("click",addCampaign);
+byId("compareBtn").addEventListener("click",runComparison);
+byId("benchmarkBtn").addEventListener("click",runBenchmark);
+byId("stabilityBtn").addEventListener("click",runStabilityCheck);
+byId("preset1").addEventListener("click",()=>loadPreset("ex1"));
+byId("preset2").addEventListener("click",()=>loadPreset("ex2"));
+byId("preset3").addEventListener("click",()=>loadPreset("exercise"));
+byId("campaignBody").addEventListener("click",event=>{
+  const button=event.target.closest("[data-remove]");
+  if(button) removeCampaign(Number(button.dataset.remove));
+});
+byId("jsonBtn").addEventListener("click",()=>byId("jsonBox").classList.toggle("visible"));
 
-    function renderCampaigns() {
-        const tbody = document.getElementById("campaignBody");
-        tbody.innerHTML = "";
-        if (campaigns.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" class="empty">No slots added yet. Add a slot or load a preset above.</td></tr>`;
-            return;
-        }
-        campaigns.forEach((c, idx) => {
-            const ratio = c.cost > 0 ? (c.revenue / c.cost).toFixed(2) : "0.00";
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                    <td><strong>${c.id}</strong></td>
-                    <td>${c.cost}</td>
-                    <td>${c.revenue}</td>
-                    <td>${ratio}x</td>
-                    <td><button class="secondary" onclick="removeCampaign(${idx})">Remove</button></td>
-                `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    function addCampaign() {
-        const id = document.getElementById("campId").value.trim();
-        const cost = Number(document.getElementById("campCost").value);
-        const revenue = Number(document.getElementById("campRev").value);
-        if (!id || !Number.isFinite(cost) || cost <= 0 || !Number.isFinite(revenue) || revenue < 0) {
-            showAlert("formAlert", "Please enter a non-empty Slot ID, a Slot Cost greater than 0, and Expected Revenue of 0 or higher.");
-            return;
-        }
-        showAlert("formAlert", "");
-        campaigns.push({ id, cost, revenue });
-        document.getElementById("campId").value = "";
-        document.getElementById("campCost").value = "";
-        document.getElementById("campRev").value = "";
-        renderCampaigns();
-    }
-
-    function removeCampaign(idx) {
-        campaigns.splice(idx, 1);
-        renderCampaigns();
-    }
-
-    function toggleJson() {
-        document.getElementById("jsonBox").classList.toggle("visible");
-    }
-
-    function downloadBenchmarkCsv() {
-        if (!latestBenchmarkRows.length) return;
-        const headers = [
-            "slots",
-            "budget",
-            "dp_revenue",
-            "greedy_revenue",
-            "revenue_gap",
-            "dp_time_ms",
-            "greedy_time_ms"
-        ];
-        const lines = [headers.join(",")];
-        latestBenchmarkRows.forEach(r => {
-            lines.push([
-                r.slots,
-                r.budget,
-                r.dpRevenue,
-                r.greedyRevenue,
-                r.revenueGap,
-                ((r.dpTimeNs ?? 0) / 1_000_000).toFixed(4),
-                ((r.greedyTimeNs ?? 0) / 1_000_000).toFixed(4)
-            ].join(","));
-        });
-        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "adpack-benchmark-10-20-30.csv";
-        link.click();
-        URL.revokeObjectURL(url);
-    }
-
-    function renderAlgoPanel(title, badgeClass, badgeText, res, budget) {
-        const selected = res.selectedCampaigns || [];
-        const execMs = ((res.executionTime ?? 0) / 1_000_000).toFixed(3);
-        const rows = selected.length === 0
-            ? `<tr><td colspan="3" class="empty">No slots selected.</td></tr>`
-            : selected.map(c => `
-                    <tr>
-                        <td><span class="${badgeClass}">${c.id}</span></td>
-                        <td>${c.cost}</td>
-                        <td>${c.revenue}</td>
-                    </tr>
-                `).join("");
-
-        return `
-                <div class="algo-panel">
-                    <div class="algo-head">
-                        <h3>${title}</h3>
-                        <span class="${badgeClass}">${badgeText}</span>
-                    </div>
-                    <div class="mini-stats">
-                        <div class="mini-stat">
-                            <div class="k">Expected Revenue</div>
-                            <div class="v">${res.totalRevenue}</div>
-                        </div>
-                        <div class="mini-stat">
-                            <div class="k">Cost / Budget</div>
-                            <div class="v">${res.totalCost} / ${budget}</div>
-                        </div>
-                        <div class="mini-stat">
-                            <div class="k">Runtime</div>
-                            <div class="v">${execMs} ms</div>
-                        </div>
-                    </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Selected Slot</th>
-                                <th>Cost</th>
-                                <th>Revenue</th>
-                            </tr>
-                        </thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>
-            `;
-    }
-
-    function renderComparison(data, budget) {
-        const k = data.knapsack;
-        const g = data.greedy;
-        const gap = Number(data.revenueGap ?? (k.totalRevenue - g.totalRevenue));
-        const costDiff = data.costDifference ?? (k.totalCost - g.totalCost);
-        const timeDiffMs = (((data.timeDifferenceNs ?? (k.executionTime - g.executionTime))) / 1_000_000).toFixed(3);
-
-        const maxRev = Math.max(Number(k.totalRevenue || 0), Number(g.totalRevenue || 0), 1);
-        const dpPct = Math.round((Number(k.totalRevenue || 0) / maxRev) * 100);
-        const greedyPct = Math.round((Number(g.totalRevenue || 0) / maxRev) * 100);
-
-        let verdictTitle = "Both approaches achieved the same total revenue";
-        let verdictDetail = "Greedy matched the optimal 0/1 Knapsack DP revenue for this budget.";
-        if (gap > 0) {
-            verdictTitle = `0/1 Knapsack DP beats Greedy by +${gap} revenue`;
-            verdictDetail = `Knapsack used ${k.totalCost}/${budget} budget vs. Greedy's ${g.totalCost}/${budget}.`;
-        } else if (gap < 0) {
-            verdictTitle = `Greedy returned ${Math.abs(gap)} higher revenue than Knapsack`;
-            verdictDetail = "Check inputs or constraints if this occurs.";
-        }
-
-        const kIds = (k.selectedCampaigns || []).map(c => c.id).join(", ") || "None";
-        const gIds = (g.selectedCampaigns || []).map(c => c.id).join(", ") || "None";
-
-        document.getElementById("comparisonOutput").innerHTML = `
-                <div class="banner">
-                    <div>
-                        <div class="banner-title">${verdictTitle}</div>
-                        <div class="banner-sub">${verdictDetail}</div>
-                    </div>
-                    <span class="badge-green">DP: [${kIds}] vs Greedy: [${gIds}]</span>
-                </div>
-
-                <div class="compare-metrics">
-                    <div class="metric-box">
-                        <div class="label">Revenue Gap (DP − Greedy)</div>
-                        <div class="val">${gap >= 0 ? "+" + gap : gap}</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="label">Cost Difference (DP − Greedy)</div>
-                        <div class="val">${costDiff >= 0 ? "+" + costDiff : costDiff}</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="label">Runtime Diff (DP − Greedy)</div>
-                        <div class="val">${timeDiffMs} ms</div>
-                    </div>
-                </div>
-
-                <div class="bar-section">
-                    <h3>Revenue Comparison</h3>
-                    <div class="bar-row">
-                        <div class="bar-meta">
-                            <span>0/1 Knapsack DP</span>
-                            <span>${k.totalRevenue}</span>
-                        </div>
-                        <div class="bar-track"><div class="bar-fill-dp" style="width: ${dpPct}%;"></div></div>
-                    </div>
-                    <div class="bar-row">
-                        <div class="bar-meta">
-                            <span>Greedy (Value / Cost)</span>
-                            <span>${g.totalRevenue}</span>
-                        </div>
-                        <div class="bar-track"><div class="bar-fill-greedy" style="width: ${greedyPct}%;"></div></div>
-                    </div>
-                </div>
-
-                <div class="two-col">
-                    ${renderAlgoPanel("0/1 Knapsack (Optimal DP)", "badge-green", "Optimal", k, budget)}
-                    ${renderAlgoPanel("Greedy (Value/Cost Ratio)", "badge-blue", "Heuristic", g, budget)}
-                </div>
-            `;
-
-        document.getElementById("jsonBox").textContent = JSON.stringify(data, null, 2);
-    }
-
-    async function runComparison() {
-        const budget = Number(document.getElementById("budgetInput").value);
-        if (campaigns.length === 0) {
-            showAlert("runAlert", "Add at least one slot or load a preset before running comparison.");
-            return;
-        }
-        if (!Number.isFinite(budget) || budget < 0) {
-            showAlert("runAlert", "Sponsored budget must be 0 or greater.");
-            return;
-        }
-        showAlert("runAlert", "");
-
-        const container = document.getElementById("comparisonOutput");
-        container.innerHTML = `<p class="empty">Running 0/1 Knapsack DP and Greedy...</p>`;
-
-        try {
-            const res = await fetch("/api/compare", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ campaigns, budget, strategy: "BOTH" })
-            });
-            if (!res.ok) {
-                const errBody = await res.json().catch(() => ({}));
-                throw new Error(errBody.message || `Request failed with status ${res.status}`);
-            }
-            const data = await res.json();
-            renderComparison(data, budget);
-        } catch (err) {
-            showAlert("runAlert", err.message);
-            container.innerHTML = `<p class="empty">Could not complete comparison.</p>`;
-        }
-    }
-
-    async function runBenchmark() {
-        showAlert("runAlert", "");
-        const benchDiv = document.getElementById("benchmarkOutput");
-        benchDiv.innerHTML = `<p class="empty">Running 10 / 20 / 30 slot benchmark...</p>`;
-        try {
-            const res = await fetch("/api/benchmark");
-            if (!res.ok) {
-                throw new Error(`Benchmark request failed with status ${res.status}`);
-            }
-            const rows = await res.json();
-            latestBenchmarkRows = rows;
-
-            const maxTimeNs = Math.max(
-                ...rows.flatMap(r => [Number(r.dpTimeNs || 0), Number(r.greedyTimeNs || 0)]),
-                1
-            );
-
-            const benchCards = rows.map(r => {
-                const dpMs = ((r.dpTimeNs ?? 0) / 1_000_000).toFixed(3);
-                const greedyMs = ((r.greedyTimeNs ?? 0) / 1_000_000).toFixed(3);
-                const dpWidth = Math.max(4, Math.round(((r.dpTimeNs || 0) / maxTimeNs) * 100));
-                const greedyWidth = Math.max(4, Math.round(((r.greedyTimeNs || 0) / maxTimeNs) * 100));
-                return `
-                        <div class="bench-card">
-                            <div class="bench-card-title">
-                                <span>${r.slots} Slots (W=${r.budget})</span>
-                                <span class="badge-green">+${r.revenueGap.toFixed(1)} rev</span>
-                            </div>
-                            <div class="bench-bar-line">
-                                <div class="bar-meta"><span>DP Runtime</span><span>${dpMs} ms</span></div>
-                                <div class="bar-track"><div class="bar-fill-dp" style="width: ${dpWidth}%;"></div></div>
-                            </div>
-                            <div class="bench-bar-line">
-                                <div class="bar-meta"><span>Greedy Runtime</span><span>${greedyMs} ms</span></div>
-                                <div class="bar-track"><div class="bar-fill-greedy" style="width: ${greedyWidth}%;"></div></div>
-                            </div>
-                        </div>
-                    `;
-            }).join("");
-
-            const htmlRows = rows.map(r => `
-                    <tr>
-                        <td><strong>${r.slots} Slots</strong></td>
-                        <td>${r.budget}</td>
-                        <td>${r.dpRevenue.toFixed(1)}</td>
-                        <td>${r.greedyRevenue.toFixed(1)}</td>
-                        <td><strong>+${r.revenueGap.toFixed(1)}</strong></td>
-                        <td>${((r.dpTimeNs ?? 0) / 1_000_000).toFixed(3)} ms</td>
-                        <td>${((r.greedyTimeNs ?? 0) / 1_000_000).toFixed(3)} ms</td>
-                    </tr>
-                `).join("");
-
-            benchDiv.innerHTML = `
-                    <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border);">
-                        <div class="bench-header">
-                            <h3 style="margin: 0;">Scaling Benchmark (10 / 20 / 30 Slots, Growing Budget)</h3>
-                            <button type="button" class="ghost" onclick="downloadBenchmarkCsv()">Download CSV</button>
-                        </div>
-                        <div class="bench-grid">${benchCards}</div>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Dataset Size</th>
-                                    <th>Budget (W)</th>
-                                    <th>DP Revenue</th>
-                                    <th>Greedy Revenue</th>
-                                    <th>Revenue Gap</th>
-                                    <th>DP Runtime</th>
-                                    <th>Greedy Runtime</th>
-                                </tr>
-                            </thead>
-                            <tbody>${htmlRows}</tbody>
-                        </table>
-                    </div>
-                `;
-            document.getElementById("jsonBox").textContent = JSON.stringify(rows, null, 2);
-        } catch (err) {
-            showAlert("runAlert", `Benchmark error: ${err.message}`);
-            benchDiv.innerHTML = "";
-        }
-    }
-
-    renderCampaigns();
+renderCampaigns();
 </script>
 </body>
 </html>
