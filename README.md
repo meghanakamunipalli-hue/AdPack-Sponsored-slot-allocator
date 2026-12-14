@@ -28,7 +28,7 @@ Running Locally
 
 1. Open the project in IntelliJ IDEA or use Maven/Gradle from the project directory.
 2. Run "AdpackBackendApplication".
-3. Open "http://localhost:8080/index.html" in your browser.
+3. Open "https://adpack-sponsored-slot-allocator-1.onrender.com/" in your browser.
 4. Load a sample preset and try the Compare Knapsack vs. Greedy feature.
 5. Run the benchmark using the 10, 20, or 30-slot test cases to compare algorithm performance.
 
